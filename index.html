@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#07111f"><meta name="description" content="PROJECT JARVIS — personal voice assistant">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon.svg" type="image/svg+xml">
+<title>J.A.R.V.I.S. — Personal Assistant</title>
+<style>
+:root{color-scheme:dark;--cyan:#39d9ff;--blue:#087da5;--bg:#050b14;--panel:#0a1827;--muted:#89a9bb}
+*{box-sizing:border-box}body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 32%,#10334a 0,#071321 42%,#03070d 100%);color:#eafaff;font-family:system-ui,-apple-system,Segoe UI,sans-serif;display:flex;justify-content:center}
+main{width:min(100%,760px);padding:26px 18px 40px;text-align:center}.brand{letter-spacing:.32em;color:var(--cyan);font-size:12px;font-weight:700}.title{font-size:clamp(28px,7vw,46px);letter-spacing:.12em;margin:8px 0 4px;text-shadow:0 0 24px #20bde966}.sub{color:var(--muted);font-size:13px;letter-spacing:.08em}
+.core-wrap{height:270px;display:grid;place-items:center;margin:22px 0}.core{width:190px;height:190px;border:1px solid #3bdcff99;border-radius:50%;display:grid;place-items:center;position:relative;box-shadow:0 0 24px #22caff55,inset 0 0 28px #22caff22;animation:pulse 3s ease-in-out infinite}.core:before,.core:after{content:"";position:absolute;border:1px solid #3bdcff66;border-radius:50%}.core:before{inset:13px}.core:after{inset:-13px;border-style:dashed;animation:spin 24s linear infinite}.arc{width:112px;height:112px;border:8px solid #2acfff;border-top-color:transparent;border-bottom-color:#126b9b;border-radius:50%;transform:rotate(35deg);box-shadow:0 0 25px #2acfff99;display:grid;place-items:center}.arc span{font-size:12px;letter-spacing:.2em;color:white;transform:rotate(-35deg)}@keyframes pulse{50%{box-shadow:0 0 45px #22caff88,inset 0 0 40px #22caff33}}@keyframes spin{to{transform:rotate(360deg)}}
+.status{color:var(--cyan);font-size:13px;min-height:22px;margin:0 0 18px}.controls{display:flex;gap:12px;justify-content:center;flex-wrap:wrap}.btn{border:1px solid #37cfff99;background:#0b2638;color:#eafaff;padding:13px 19px;border-radius:12px;font-weight:650;letter-spacing:.04em;cursor:pointer}.btn.primary{background:linear-gradient(135deg,#087da5,#064566);box-shadow:0 0 22px #20bde933}.btn:active{transform:scale(.98)}.card{margin:22px auto 0;text-align:left;background:#081827cc;border:1px solid #2acfff33;border-radius:16px;padding:17px;max-width:590px}.label{font-size:11px;letter-spacing:.18em;color:var(--cyan);margin-bottom:8px}.reply{min-height:48px;line-height:1.55;color:#d8eff8}.inputrow{display:flex;gap:8px;margin-top:14px}.inputrow input{min-width:0;flex:1;background:#030b13;border:1px solid #2acfff55;border-radius:10px;padding:12px;color:white;font:inherit}.hint{color:#7895a7;font-size:12px;line-height:1.5;margin-top:14px}.footer{margin-top:26px;color:#55778a;font-size:11px;letter-spacing:.12em}
+</style></head>
+<body><main>
+<div class="brand">STARK INDUSTRIES • PERSONAL SYSTEM</div><h1 class="title">J.A.R.V.I.S.</h1><div class="sub">JUST A RATHER VERY INTELLIGENT SYSTEM</div>
+<div class="core-wrap"><div class="core"><div class="arc"><span>ONLINE</span></div></div></div>
+<div class="status" id="status">SYSTEM READY • অপেক্ষায় আছি</div>
+<div class="controls"><button class="btn primary" id="listen">🎙 কথা বলুন / Speak</button><button class="btn" id="stop">■ Stop voice</button></div>
+<section class="card"><div class="label">JARVIS RESPONSE / উত্তর</div><div class="reply" id="reply">হ্যালো! আমি JARVIS। মাইক্রোফোনে চাপ দিয়ে বাংলায় বা ইংরেজিতে কথা বলুন।</div>
+<form class="inputrow" id="form"><input id="command" placeholder="এখানে লিখুন / Type a command…" autocomplete="off"><button class="btn" type="submit">Send</button></form>
+<div class="hint">ডেমো সংস্করণ: এখন ঘড়ি, তারিখ ও সাধারণ পরিচিতিমূলক কমান্ড কাজ করে। পূর্ণ AI উত্তর পেতে পরে নিরাপদ AI backend সংযোগ করতে হবে।</div></section>
+<div class="footer">PROJECT JARVIS • IRON MAN EDITION • PWA DEMO</div>
+</main>
+<script>
+const statusEl=document.getElementById('status'),reply=document.getElementById('reply'),input=document.getElementById('command');
+let recognition=null;
+function say(text){reply.textContent=text;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=/[\u0980-\u09FF]/.test(text)?'bn-IN':'en-IN';speechSynthesis.speak(u)}}
+function handle(raw){const q=raw.toLowerCase();let answer;
+if(q.includes('time')||q.includes('কটা')||q.includes('সময়')||q.includes('সময়'))answer='এখন সময় '+new Date().toLocaleTimeString('bn-IN',{hour:'numeric',minute:'2-digit'});
+else if(q.includes('date')||q.includes('তারিখ'))answer='আজ '+new Date().toLocaleDateString('bn-IN',{dateStyle:'full'});
+else if(q.includes('hello')||q.includes('হ্যালো')||q.includes('হাই'))answer='হ্যালো! JARVIS সিস্টেম প্রস্তুত। কীভাবে সাহায্য করতে পারি?';
+else if(q.includes('who are you')||q.includes('তুমি কে'))answer='আমি JARVIS, আপনার ব্যক্তিগত সহকারী। এটি বর্তমানে প্রাথমিক ডেমো সংস্করণ।';
+else answer='আপনার কমান্ডটি পেয়েছি: “'+raw+'”। পূর্ণ AI ক্ষমতা চালু করতে পরবর্তী ধাপে AI backend যুক্ত করতে হবে।';
+say(answer);statusEl.textContent='COMMAND RECEIVED • কমান্ড গ্রহণ করা হয়েছে'}
+document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())handle(input.value.trim());input.value=''});
+document.getElementById('listen').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.textContent='এই ব্রাউজারে voice recognition নেই';say('আপনার ব্রাউজারে voice recognition সমর্থিত নয়। টাইপ করে কমান্ড দিন।');return}
+recognition=new SR();recognition.lang='bn-IN';recognition.interimResults=false;recognition.maxAlternatives=1;recognition.onstart=()=>statusEl.textContent='LISTENING… বলুন';recognition.onresult=e=>handle(e.results[0][0].transcript);recognition.onerror=()=>statusEl.textContent='VOICE ERROR • আবার চেষ্টা করুন';recognition.onend=()=>{if(statusEl.textContent.startsWith('LISTENING'))statusEl.textContent='SYSTEM READY'};recognition.start()});
+document.getElementById('stop').addEventListener('click',()=>{if(recognition)recognition.stop();if('speechSynthesis'in window)speechSynthesis.cancel();statusEl.textContent='VOICE STOPPED'});
+if('serviceWorker'in navigator&&location.protocol.startsWith('http'))window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}));
+</script></body></html>
