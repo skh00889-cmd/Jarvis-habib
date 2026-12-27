@@ -19,19 +19,23 @@ main{width:min(100%,760px);padding:26px 18px 40px;text-align:center}.brand{lette
 <div class="controls"><button class="btn primary" id="listen">🎙 কথা বলুন / Speak</button><button class="btn" id="stop">■ Stop voice</button></div>
 <section class="card"><div class="label">JARVIS RESPONSE / উত্তর</div><div class="reply" id="reply">হ্যালো! আমি JARVIS। মাইক্রোফোনে চাপ দিয়ে বাংলায় বা ইংরেজিতে কথা বলুন।</div>
 <form class="inputrow" id="form"><input id="command" placeholder="এখানে লিখুন / Type a command…" autocomplete="off"><button class="btn" type="submit">Send</button></form>
-<div class="hint">ডেমো সংস্করণ: এখন ঘড়ি, তারিখ ও সাধারণ পরিচিতিমূলক কমান্ড কাজ করে। পূর্ণ AI উত্তর পেতে পরে নিরাপদ AI backend সংযোগ করতে হবে।</div></section>
+<div class="hint">অফলাইন কমান্ড: সময়, তারিখ, বার, শুভেচ্ছা, পরিচয়, ব্যাটারি ও সাহায্য। পূর্ণ AI উত্তর পেতে পরে নিরাপদ AI backend সংযোগ করতে হবে।</div></section>
 <div class="footer">PROJECT JARVIS • IRON MAN EDITION • PWA DEMO</div>
 </main>
 <script>
 const statusEl=document.getElementById('status'),reply=document.getElementById('reply'),input=document.getElementById('command');
 let recognition=null;
 function say(text){reply.textContent=text;if('speechSynthesis'in window){speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang=/[\u0980-\u09FF]/.test(text)?'bn-IN':'en-IN';speechSynthesis.speak(u)}}
-function handle(raw){const q=raw.toLowerCase();let answer;
-if(q.includes('time')||q.includes('কটা')||q.includes('সময়')||q.includes('সময়'))answer='এখন সময় '+new Date().toLocaleTimeString('bn-IN',{hour:'numeric',minute:'2-digit'});
+async function handle(raw){const q=raw.toLowerCase();let answer;
+if(q.includes('help')||q.includes('সাহায্য')||q.includes('কি কি পারো')||q.includes('কী কী পারো'))answer='আমি সময়, তারিখ, আজ কী বার, ব্যাটারির অবস্থা বলতে পারি। হ্যালো বলুন, অথবা “তুমি কে” জিজ্ঞেস করুন।';
+else if(q.includes('time')||q.includes('কটা')||q.includes('সময়')||q.includes('সময়'))answer='এখন সময় '+new Date().toLocaleTimeString('bn-IN',{hour:'numeric',minute:'2-digit'});
 else if(q.includes('date')||q.includes('তারিখ'))answer='আজ '+new Date().toLocaleDateString('bn-IN',{dateStyle:'full'});
+else if(q.includes('day')||q.includes('বার')||q.includes('কী দিন')||q.includes('কি দিন'))answer='আজ '+new Date().toLocaleDateString('bn-IN',{weekday:'long'});
+else if(q.includes('battery')||q.includes('ব্যাটারি')||q.includes('চার্জ')){try{if(navigator.getBattery){const b=await navigator.getBattery();answer='আপনার ডিভাইসের ব্যাটারি '+Math.round(b.level*100)+' শতাংশ'+(b.charging?' এবং চার্জ হচ্ছে।':'।')}else answer='এই ব্রাউজার ব্যাটারির তথ্য দিতে পারছে না।'}catch(e){answer='ব্যাটারির তথ্য এখন পাওয়া যাচ্ছে না।'}}
 else if(q.includes('hello')||q.includes('হ্যালো')||q.includes('হাই'))answer='হ্যালো! JARVIS সিস্টেম প্রস্তুত। কীভাবে সাহায্য করতে পারি?';
-else if(q.includes('who are you')||q.includes('তুমি কে'))answer='আমি JARVIS, আপনার ব্যক্তিগত সহকারী। এটি বর্তমানে প্রাথমিক ডেমো সংস্করণ।';
-else answer='আপনার কমান্ডটি পেয়েছি: “'+raw+'”। পূর্ণ AI ক্ষমতা চালু করতে পরবর্তী ধাপে AI backend যুক্ত করতে হবে।';
+else if(q.includes('who are you')||q.includes('তুমি কে'))answer='আমি JARVIS, আপনার ব্যক্তিগত সহকারী। আমি এখন অফলাইন কমান্ড চালাতে পারি; পূর্ণ AI সংযোগ এখনও যোগ করা হয়নি।';
+else if(q.includes('status')||q.includes('সিস্টেম')||q.includes('অবস্থা'))answer='JARVIS সিস্টেম চালু আছে। ভয়েস ও অফলাইন কমান্ড প্রস্তুত।';
+else answer='এই কমান্ডটি এখনও আমার অফলাইন তালিকায় নেই। “সাহায্য” বলুন—আমি যে কমান্ডগুলো বুঝি তা জানাব।';
 say(answer);statusEl.textContent='COMMAND RECEIVED • কমান্ড গ্রহণ করা হয়েছে'}
 document.getElementById('form').addEventListener('submit',e=>{e.preventDefault();if(input.value.trim())handle(input.value.trim());input.value=''});
 document.getElementById('listen').addEventListener('click',()=>{const SR=window.SpeechRecognition||window.webkitSpeechRecognition;if(!SR){statusEl.textContent='এই ব্রাউজারে voice recognition নেই';say('আপনার ব্রাউজারে voice recognition সমর্থিত নয়। টাইপ করে কমান্ড দিন।');return}
